@@ -561,7 +561,7 @@ const projectPreviewImages = {
   'slice-wardrobe': 'assets/images/hanger/09.png',
   'clothing-finder': 'assets/images/hanger/06.png',
   'integrated-design-dimensions': 'assets/images/SJTU25/07.JPG',
-  'changwon-atlas': 'assets/images/atlas/poster.mp4?v=20261103',
+  'changwon-atlas': 'assets/images/atlas/mobile/poster.mp4?v=2',
   'pin-stencil': 'assets/images/pin/02.png',
   'goklok': 'assets/images/goklok/04.png'
 };
@@ -958,11 +958,12 @@ if (footer && dragBar) {
   const atlasOpeningVideos = [...document.querySelectorAll(
     '#project-changwon-atlas .atlas-video-sequence video:nth-child(-n + 3)'
   )];
-  const releaseTimers = new WeakMap();
   let atlasCycleTimer = null;
   let atlasCycleGeneration = 0;
   let atlasCycleRunning = false;
   let atlasStateFrame = null;
+  const releaseTimers = new WeakMap();
+  const supportsHEVC = Boolean(videos[0].canPlayType('video/mp4; codecs="hvc1"'));
 
   function prepareForAutoplay(video) {
     // Safari checks both the DOM attributes and the media properties.
@@ -983,7 +984,8 @@ if (footer && dragBar) {
       releaseTimers.delete(video);
     }
 
-    const preferredSrc = isMobileViewport() && video.dataset.mobileSrc
+    const needsFallback = video.closest('.atlas-video-sequence') && !supportsHEVC;
+    const preferredSrc = (isMobileViewport() || needsFallback) && video.dataset.mobileSrc
       ? video.dataset.mobileSrc
       : video.dataset.src;
 
@@ -1095,7 +1097,6 @@ if (footer && dragBar) {
   function playVisibleVideo(video) {
     loadVideo(video);
     if (!video.classList.contains('is-in-playback-zone')) return;
-
     if (isMobileViewport() && isAtlasOpeningVideo(video)) {
       video.loop = true;
     }
@@ -1130,7 +1131,7 @@ if (footer && dragBar) {
   }
 
   const mediaGroups = [...new Set([...videos].map((video) => (
-    video.closest('.project-images') || video
+    video.closest('.atlas-video-sequence') ? video : (video.closest('.project-images') || video)
   )))];
 
   const preloadObserver = new IntersectionObserver((entries) => {
@@ -1170,7 +1171,6 @@ if (footer && dragBar) {
         } else {
           releaseMobileVideo(video);
         }
-
         if (isAtlasOpeningVideo(video)) scheduleAtlasCycleStateUpdate();
       }
     });

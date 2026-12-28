@@ -963,7 +963,9 @@ if (footer && dragBar) {
   let atlasCycleRunning = false;
   let atlasStateFrame = null;
   const releaseTimers = new WeakMap();
-  const supportsHEVC = Boolean(videos[0].canPlayType('video/mp4; codecs="hvc1"'));
+  // Chrome requires the full HEVC profile and level, even when it can decode the file.
+  const supportsAtlasHD = videos[0].canPlayType('video/mp4; codecs="hvc1.1.6.H183.B0"');
+  const supportsAtlasSequences = videos[0].canPlayType('video/mp4; codecs="hvc1.1.6.H123.B0"');
 
   function prepareForAutoplay(video) {
     // Safari checks both the DOM attributes and the media properties.
@@ -984,7 +986,8 @@ if (footer && dragBar) {
       releaseTimers.delete(video);
     }
 
-    const needsFallback = video.closest('.atlas-video-sequence') && !supportsHEVC;
+    const supportsOriginal = isAtlasOpeningVideo(video) ? supportsAtlasHD : supportsAtlasSequences;
+    const needsFallback = video.closest('.atlas-video-sequence') && !supportsOriginal;
     const preferredSrc = (isMobileViewport() || needsFallback) && video.dataset.mobileSrc
       ? video.dataset.mobileSrc
       : video.dataset.src;

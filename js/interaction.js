@@ -964,7 +964,7 @@ if (footer && dragBar) {
   let atlasStateFrame = null;
   const releaseTimers = new WeakMap();
   // Chrome requires the full HEVC profile and level, even when it can decode the file.
-  const supportsAtlasHD = videos[0].canPlayType('video/mp4; codecs="hvc1.1.6.H183.B0"');
+  const supportsAtlasPoster = videos[0].canPlayType('video/mp4; codecs="hvc1.1.6.H183.B0"');
   const supportsAtlasSequences = videos[0].canPlayType('video/mp4; codecs="hvc1.1.6.H123.B0"');
 
   function prepareForAutoplay(video) {
@@ -986,7 +986,7 @@ if (footer && dragBar) {
       releaseTimers.delete(video);
     }
 
-    const supportsOriginal = isAtlasOpeningVideo(video) ? supportsAtlasHD : supportsAtlasSequences;
+    const supportsOriginal = video.closest('.atlas-poster') ? supportsAtlasPoster : supportsAtlasSequences;
     const needsFallback = video.closest('.atlas-video-sequence') && !supportsOriginal;
     const preferredSrc = (isMobileViewport() || needsFallback) && video.dataset.mobileSrc
       ? video.dataset.mobileSrc

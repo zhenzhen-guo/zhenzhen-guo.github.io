@@ -557,7 +557,7 @@ if (container && svg) {
 const hoverPreviewContainer = document.getElementById('hover-preview-container');
 
 const projectPreviewImages = {
-  'edge-effect': 'assets/images/BC/BC26-2.mp4?v=20261110',
+  'edge-effect': 'assets/images/BC/BC26-1.mp4',
   'slice-wardrobe': 'assets/images/hanger/09.png',
   'clothing-finder': 'assets/images/hanger/06.png',
   'integrated-design-dimensions': 'assets/images/SJTU25/07.JPG',
